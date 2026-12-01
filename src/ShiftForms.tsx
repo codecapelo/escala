@@ -647,6 +647,82 @@ export function ShiftDetail({
     </>
   );
 }
+const normalize = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase();
+
+// Searchable doctor list (accent/case-insensitive, matches every typed word).
+function DoctorPicker({
+  recipients,
+  waitingPositions,
+  value,
+  onChange,
+}: {
+  recipients: Doctor[];
+  waitingPositions: Map<string, number>;
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const selected = recipients.find((d) => d.id === value);
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+  const matches = recipients.filter((d) => {
+    const name = normalize(d.name);
+    return words.every((w) => name.includes(w));
+  });
+  return (
+    <div className="doctor-picker">
+      {selected && (
+        <div className="doctor-picker-selected">
+          <Check size={16} />
+          <strong>{selected.name}</strong>
+          <button
+            type="button"
+            aria-label="Remover médico escolhido"
+            onClick={() => onChange("")}
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+      <div className="doctor-picker-search">
+        <Search size={16} />
+        <input
+          type="search"
+          value={query}
+          placeholder="Pesquisar médico pelo nome"
+          aria-label="Pesquisar médico que receberá o repasse"
+          autoComplete="off"
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+      <ul
+        className="doctor-picker-list"
+        role="listbox"
+        aria-label="Médicos disponíveis"
+      >
+        {matches.length === 0 && (
+          <li className="doctor-picker-empty">Nenhum médico encontrado.</li>
+        )}
+        {matches.map((d) => (
+          <li key={d.id} role="option" aria-selected={d.id === value}>
+            <button
+              type="button"
+              className={d.id === value ? "active" : ""}
+              onClick={() => onChange(d.id)}
+            >
+              <span>{d.name}</span>
+              {waitingPositions.has(d.id) && <small>na lista de espera</small>}
+              {d.id === value && <Check size={16} />}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 export function OfferForm({
   assignmentId,
   approvalRequired = true,
@@ -686,6 +762,10 @@ export function OfferForm({
     );
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (scope === "one" && !target) {
+      setError("Escolha o médico que receberá o repasse.");
+      return;
+    }
     setBusy(true);
     try {
       await post("/offers", {
@@ -740,21 +820,12 @@ export function OfferForm({
                   veem o repasse.
                 </small>
                 {scope === "one" && (
-                  <select
-                    required
-                    aria-label="Médico que receberá o repasse"
+                  <DoctorPicker
+                    recipients={recipients}
+                    waitingPositions={waitingPositions}
                     value={target}
-                    onChange={(e) => setTarget(e.target.value)}
-                  >
-                    <option value="">Escolha o médico</option>
-                    {recipients.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {waitingPositions.has(d.id)
-                          ? `${d.name} · na lista de espera`
-                          : d.name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setTarget}
+                  />
                 )}
               </span>
             </label>
