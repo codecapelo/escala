@@ -696,6 +696,12 @@ function DoctorPicker({
           aria-label="Pesquisar médico que receberá o repasse"
           autoComplete="off"
           onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            // Enter nunca envia o formulário daqui: com um único resultado, escolhe-o.
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            if (matches.length === 1) onChange(matches[0].id);
+          }}
         />
       </div>
       <ul
