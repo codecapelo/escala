@@ -131,6 +131,87 @@
 .offer-scope select {
   margin-top: 6px;
 }
+.doctor-picker {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+  cursor: default;
+}
+.doctor-picker-selected {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #dff0ec;
+  color: var(--deep);
+}
+.doctor-picker-selected strong {
+  flex: 1;
+}
+.doctor-picker-selected button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 2px;
+}
+.doctor-picker-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #d9e0d2;
+  border-radius: 10px;
+  background: #fff;
+  padding: 0 10px;
+  color: var(--muted);
+}
+.doctor-picker-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 10px 0;
+  color: var(--text);
+  font-size: 16px; /* evita zoom automático no iPhone */
+}
+.doctor-picker-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid #d9e0d2;
+  border-radius: 10px;
+  background: #fff;
+}
+.doctor-picker-list button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 10px;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+.doctor-picker-list button span {
+  flex: 1;
+}
+.doctor-picker-list button:hover,
+.doctor-picker-list button.active {
+  background: #eef7f6;
+}
+.doctor-picker-empty {
+  padding: 10px;
+  color: var(--muted);
+}
 .offer-directed {
   display: flex;
   gap: 6px;
